@@ -1,0 +1,103 @@
+/* $primary: #2e9db7; */
+/* $primary: #00adef; */
+/* $secondary: #ed1b24; */
+/* $primary: #f54248; */
+
+/* 003e6e */
+.card {
+    border-radius: 20px !important;
+    padding: 10px 15px 15px 10px;
+    transform: translateX(0px);
+    /* box-shadow: 2px 6px 12px rgba(0, 0, 0, 0.1) !important; */
+    box-shadow: 1px 3px 6px rgba(0, 0, 0, 0.1) !important;
+    flex-shrink: 0;
+    background-color: #ffffff !important;
+    /* color:#16465E; */
+    color: #000 !important;
+    height:auto;
+    /* f2f2f2 */
+}
+
+.main-header {
+    border-bottom: none !important;
+}
+
+
+a {
+    /* color: #16465E !important; */
+    color: #000 !important;
+}
+.btn {
+    border-radius: 7px !important;
+}
+.btn-primary {
+    color: #fff !important;
+    /* background-color: #00adef !important;
+    border-color: #00adef !important; */
+    background-color: #1554A0 !important;
+    border-color: #1554A0 !important;
+    box-shadow: none;
+}
+
+.page-item.active .page-link {
+    z-index: 3;
+    color: #fff !important;
+    /* background-color: #00adef !important;
+    border-color: #00adef !important; */
+    background-color: #1554A0 !important;
+    border-color: #1554A0 !important;
+}
+
+.main-sidebar {
+    background-color: #fff;
+}
+
+.nav-link.active,
+.show > .nav-link {
+    color: #fff !important;
+    /* background-color: #00adef !important; */
+    background-color: #1554A0 !important;
+}
+
+
+
+.select2-container--default
+.select2-selection--multiple
+.select2-selection__choice__display {
+    padding-left: 20px;
+}
+
+.select2-container--default
+.select2-dropdown
+.select2-search__field:focus,
+.select2-container--default
+.select2-search--inline
+.select2-search__field:focus {
+    border: none !important;
+}
+
+.select2-container
+.select2-search--inline
+.select2-search__field {
+    border: none !important;
+}
+
+.main-sidebar {
+    position: fixed !important;
+}
+
+.float-right {
+    float: right;
+}
+.float-left {
+    float: left;
+}
+
+.display-none {
+    display: none !important;
+}
+
+.dz-image img{
+    width: 130px !important;
+    height:130px !important;
+}

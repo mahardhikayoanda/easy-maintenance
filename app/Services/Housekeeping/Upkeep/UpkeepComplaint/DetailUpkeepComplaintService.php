@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Services\Housekeeping\Upkeep\UpkeepComplaint;
+
+use App\Models\Housekeeping\MasterData\AreaLocation;
+use App\Services\DefaultService;
+use App\Services\ServiceInterface;
+
+class DetailUpkeepComplaintService extends DefaultService implements ServiceInterface {
+
+    public function process($dto)
+    {
+        $data = app('GetUpkeepScheduleService')->execute([
+            'upkeep_schedule_uuid' => $dto['upkeep_schedule_uuid'],
+            'with' => [
+                'upkeepType',
+                'upkeepScheduleAreas',
+                'upkeepScheduleAreas.area',
+                'upkeepScheduleAreas.areaLocation',
+                'upkeepScheduleAreas.housekeepingOnAreaUpkeep.housekeeping',
+                'upkeepScheduleAreas.upkeepScheduleAreaReports.filledUpkeepReportCondition',
+                'upkeepScheduleAreas.upkeepScheduleAreaComplaintInformation',
+                'upkeepScheduleAreas.upkeepScheduleAreaComplaintInformation.upkeepScheduleAreaComplaintImages'
+            ]
+        ], true)['data'];
+
+        $area_location_ids = $data->upkeepScheduleAreas->pluck('area_location_id')->unique()->toArray();
+
+        $area_locations = AreaLocation::whereIn('id', $area_location_ids)->get()->map(function ($dt) use ($data) {
+            $dt['upkeep_schedule_areas'] = $data->upkeepScheduleAreas->where('area_location_id', $dt->id)->values();
+            return $dt;
+        });
+
+        $data = collect($data)->except('upkeep_schedule_areas')->put('upkeep_area_locations', $area_locations);
+
+        $this->results['message'] = 'Detail Upkeep Complaint successfully fetched.';
+        $this->results['data'] = $data;
+
+    }   
+}

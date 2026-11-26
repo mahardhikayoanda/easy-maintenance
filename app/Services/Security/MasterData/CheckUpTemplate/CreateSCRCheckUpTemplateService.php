@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Services\Security\MasterData\CheckUpTemplate;
+
+use App\Enums\MasterData\CheckUpTemplateStatus;
+use App\Models\Security\MasterData\Area;
+use App\Models\Security\MasterData\AreaLocation;
+use App\Models\Security\MasterData\CheckUpItem;
+use App\Models\Site;
+use App\Rules\ExistsUuid;
+use App\Rules\UniqueData;
+use App\Services\DefaultService;
+use App\Services\ServiceInterface;
+use Illuminate\Validation\Rule;
+
+class CreateSCRCheckUpTemplateService extends DefaultService implements ServiceInterface
+{
+    public function process($dto)
+    {
+        $dto = $this->prepare($dto);
+
+        $check_up_template = app('StoreSCRCheckUpTemplateService')->execute([
+            'site_uuid' => $dto['site_uuid'],
+            'area_location_uuid' => $dto['area_location_uuid'],
+            'area_uuid' => $dto['area_uuid'],
+            'name' => $dto['name'],
+            'code' => $dto['code'],
+            'description' => $dto['description'] ?? null,
+            'status' => $dto['status']
+        ], true)['data'];
+
+        foreach($dto['check_up_items'] as $check_up_item_uuid) {
+            app('StoreSCRCheckUpTemplateItemService')->execute([
+                'check_up_template_id' => $check_up_template->id,
+                'check_up_item_uuid' => $check_up_item_uuid
+            ], true);
+        }
+
+        $this->results['data'] = $check_up_template;
+        $this->results['message'] = 'Check Up Template successfully created.';
+    }
+
+    public function prepare($dto)
+    {
+        if (collect($dto['check_up_items'])->duplicates()->isNotEmpty())
+            throw new \Exception('Duplicate Check Up Items found.');
+
+        return $dto;
+    }
+
+    public function rules($dto)
+    {
+        return [
+            'site_uuid' => ['required', 'uuid', new ExistsUuid(new Site)],
+            'area_location_uuid' => ['required', 'uuid', new ExistsUuid(new AreaLocation)],
+            'area_uuid' => ['required', 'uuid', new ExistsUuid(new Area)],
+
+            'name' => ['required', 'string', new UniqueData('scr_md_check_up_templates', 'name')],
+            'code' => ['required', 'string', new UniqueData('scr_md_check_up_templates', 'code')],
+            'description' => ['nullable', 'string'],
+            'status' => ['required', Rule::enum(CheckUpTemplateStatus::class)],
+
+            'check_up_items' => ['required', 'array'],
+            'check_up_items.*' => ['required', 'uuid', new ExistsUuid(new CheckUpItem)],
+        ];
+    }
+}

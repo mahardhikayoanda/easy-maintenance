@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Services\Security\MasterData\AreaLocation;
+
+use App\Models\Security\MasterData\AreaLocation;
+use App\Rules\ExistsUuid;
+use App\Services\DefaultService;
+use App\Services\ServiceInterface;
+
+class RemoveSCRAreaLocationService extends DefaultService implements ServiceInterface
+{
+    public function process($dto)
+    {
+        $dto = $this->prepare($dto);
+
+        app('DeleteSCRAreaLocationService')->execute([
+            'area_location_id' => $dto['area_location']->id,
+            'version' => $dto['version'],
+        ], true);
+
+        if ($dto['area_location']->areas->isNotEmpty()) {
+            foreach ($dto['area_location']->areas as $area) {
+                app('DeleteSCRAreaService')->execute([
+                    'area_id' => $area->id,
+                    'version' => $area->version,
+                ], true);
+            }
+        }
+
+        $this->results['data'] = [];
+        $this->results['message'] = 'Area Location successfully removed.';
+    }
+
+    public function prepare($dto)
+    {
+        $dto['area_location'] = AreaLocation::where('uuid', $dto['area_location_uuid'])->first();
+
+        return $dto;
+    }
+
+    public function rules($dto)
+    {
+        return [
+            'area_location_uuid' => ['required_without:area_location_id', 'uuid', new ExistsUuid(new AreaLocation)],
+
+            'version' => ['required', 'integer'],
+        ];
+    }
+}

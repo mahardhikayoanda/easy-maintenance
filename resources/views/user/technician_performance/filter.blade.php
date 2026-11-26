@@ -1,0 +1,37 @@
+<div class="row">
+    <div class="col-12 col-md-2">
+        <label>Filter Type</label>
+        <select class="form-control form-select group-filter"
+            id="filter-type">
+            <option value=day>Hari</option>
+            <option value=month>Bulan</option>
+            <option value=year>Tahun</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-4" id="form-date-filter">
+        <div class="form-group">
+            <label>Tanggal</label>
+            <input type="text"
+                class="group-filter flatpickr-daterange form-control group-filter"
+                placeholder="Pilih jarak tanggal" id="date-filter" value="{{ Carbon\Carbon::now()->timestamp }}">
+        </div>
+    </div>
+    <div class="col-12 col-md-4 display-none" id="form-month-filter" >
+        <label>Bulan</label>
+        <select class="form-control form-select group-filter" style="width: 100%"
+            id="month-filter">
+            @foreach ($months as $index => $month)
+                <option value="{{ $index }}" @if ($index == (int) now()->format('m')) selected @endif>{{ $month }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-12 col-md-4 display-none" id="form-year-filter" >
+        <label>Tahun</label>
+        <select class="form-control form-select group-filter" style="width: 100%"
+            id="year-filter">
+            @for($i=2022;$i<=now()->format('Y');$i++)
+                <option value={{ $i }} @if (now()->format('Y')==$i) selected @endif>{{ $i }}</option>
+                @endfor
+        </select>
+    </div>
+</div>

@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Requests\Api\Housekeeping\Upkeep\UpkeepSchedule;
+
+use App\Helpers\FormRequestApi;
+use App\Models\Housekeeping\Upkeep\UpkeepSchedule;
+use App\Rules\ExistsUuid;
+use Illuminate\Support\Facades\Auth;
+
+class StartUpkeepScheduleRequest extends FormRequestApi
+{
+    /**
+    * Determine if the user is authorized to make this request.
+    *
+    * @return bool
+    */
+    public function authorize()
+    {
+        return have_permission('manager_mobile_access')
+        or have_permission('upkeep_schedule_start')
+        or Auth::user()->userRole->role_id == 8;
+    }
+
+    /**
+    * Get the validation rules that apply to the request.
+    *
+    * @return array
+    */
+    public function rules()
+    {
+        return [
+            'upkeep_schedule_uuid' => ['required', 'uuid', new ExistsUuid(new UpkeepSchedule())]
+        ];
+    }
+
+}
